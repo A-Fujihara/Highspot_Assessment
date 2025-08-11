@@ -102,19 +102,88 @@ describe('Product API Endpoints', () => {
   });
 
   // TODO: Add a test case to check the behavior when trying to update a product with a negative quantity.
-  it('should handle PUT request with negative quantity', async () => {
-    // ...
-  });
+    it('should return 400 for PUT request with negative quantity', async () => {
+      const newProduct = { name: 'Peach', quantity: 5 };
+      const postResponse = await request(app)
+        .post('/api/products')
+        .send(newProduct)
+        .set('Content-Type', 'application/json');
+
+      const productId = postResponse.body.id;
+      const response = await request(app)
+        .put(`/api/products/${productId}`)
+        .send({ quantity: -10 })
+        .set('Content-Type', 'application/json');
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({ error: 'Invalid product data' });
+    });
 
   // TODO: Add a test case to ensure the backend returns the correct product structure in all successful responses.
-  it('should ensure all successful responses have the correct product structure', async () => {
-    // ...
-  });
+    it('should ensure all successful responses have the correct product structure', async () => {
+      // Create a product
+      const newProduct = { name: 'Kiwi', quantity: 7 };
+      const postResponse = await request(app)
+        .post('/api/products')
+        .send(newProduct)
+        .set('Content-Type', 'application/json');
+      expect(postResponse.status).toBe(201);
+      expect(postResponse.body).toEqual({
+        id: expect.any(String),
+        name: 'Kiwi',
+        quantity: 7
+      });
+
+      // Get all products
+      const getResponse = await request(app).get('/api/products');
+      expect(getResponse.status).toBe(200);
+      expect(getResponse.body).toEqual(
+        expect.arrayContaining([
+          {
+            id: expect.any(String),
+            name: 'Kiwi',
+            quantity: 7
+          }
+        ])
+      );
+
+      // Update product quantity
+      const productId = postResponse.body.id;
+      const putResponse = await request(app)
+        .put(`/api/products/${productId}`)
+        .send({ quantity: 12 })
+        .set('Content-Type', 'application/json');
+      expect(putResponse.status).toBe(200);
+      expect(putResponse.body).toEqual({
+        id: productId,
+        name: 'Kiwi',
+        quantity: 12
+      });
+    });
 
   // TODO: If you implement deletion, add tests for the DELETE /api/products/:id endpoint.
   describe('DELETE /api/products/:id', () => {
-    it('should delete an existing product', async () => {
-      // ...
+    it('should delete an existing product and return correct structure', async () => {
+      // Create a product to delete
+      const newProduct = { name: 'Plum', quantity: 3 };
+      const postResponse = await request(app)
+        .post('/api/products')
+        .send(newProduct)
+        .set('Content-Type', 'application/json');
+      const productId = postResponse.body.id;
+
+      // Delete the product
+      const deleteResponse = await request(app)
+        .delete(`/api/products/${productId}`);
+      expect(deleteResponse.status).toBe(200);
+      expect(deleteResponse.body).toEqual({ message: 'Product deleted' });
+
+      // Verify product is gone
+      const getResponse = await request(app).get('/api/products');
+      expect(getResponse.body).not.toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ id: productId })
+        ])
+      );
     });
 
     it('should return 404 for deleting a non-existent product', async () => {

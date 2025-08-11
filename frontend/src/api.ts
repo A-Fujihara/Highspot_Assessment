@@ -1,3 +1,12 @@
+export const deleteProduct = async (id: string) => {
+  const response = await fetch(`${API_BASE_URL}/products/${id}`, {
+    method: 'DELETE',
+  });
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+  return await response.json();
+};
 const API_BASE_URL = 'http://localhost:3001/api';
 
 export const fetchProducts = async () => {
